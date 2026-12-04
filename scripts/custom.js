@@ -1,1 +1,123 @@
-﻿jQuery(document).ready((function(){var t=86400;localStorage.getItem("countdownSeconds")&&(t=parseInt(localStorage.getItem("countdownSeconds")));var e=jQuery("#countdown");a();setInterval((function(){t--,localStorage.setItem("countdownSeconds",t.toString()),a(),t<0&&(t=86400,localStorage.setItem("countdownSeconds",t.toString()))}),1e3);function a(){var a=Math.floor(t/3600),r=Math.floor(t%3600/60),i=t%60,n=a.toString().padStart(2,"0")+":"+r.toString().padStart(2,"0")+":"+i.toString().padStart(2,"0");e.text(n)}jQuery(".top_exc_st_id_sub").on("click",(function(){jQuery(this).parent("div").find(".top_exc_st_id_copied").show()})),new ClipboardJS(".top_exc_st_id_sub, .top_exc_start_clip"),jQuery(".faq_b_title").click((function(){return jQuery(this).toggleClass("active"),jQuery(this).parent().toggleClass("active"),jQuery(this).next(".faq_b_text").slideToggle(200),!1})),jQuery("span.adapt_menu").click((function(){return jQuery(".main_nav").slideToggle(200),jQuery(this).toggleClass("open"),!1})),jQuery("a.scrollto").click((function(){var t=jQuery(this).attr("href"),e=jQuery(t).offset().top;return jQuery("html:not(:animated),body:not(:animated)").animate({scrollTop:e},800),!1})),jQuery(".go_slow").click((function(){return elementClick=this.hash,destination=jQuery(elementClick).offset().top,jQuery("body,html").animate({scrollTop:destination},300),!1})),jQuery.fn.getTitle=function(){var t=jQuery("a.fancybox");jQuery.each(t,(function(){var t=jQuery(this).children("img").attr("title");jQuery(this).attr("title",t)}))};jQuery('a:has(img)[href$=".bmp"],a:has(img)[href$=".gif"],a:has(img)[href$=".jpg"],a:has(img)[href$=".jpeg"],a:has(img)[href$=".png"],a:has(img)[href$=".BMP"],a:has(img)[href$=".GIF"],a:has(img)[href$=".JPG"],a:has(img)[href$=".JPEG"],a:has(img)[href$=".PNG"]').each((function(){jQuery(this).has("img")&&(jQuery(this).hasClass("fancybox")?jQuery(this).getTitle():jQuery(this).addClass("fancybox").attr("data-fancybox","image").getTitle())})),jQuery("a.fancybox").fancybox(),jQuery(".entry iframe").each((function(){-1!==jQuery(this).attr("src").indexOf("youtube")&&jQuery(this).wrap('<div class="video"></div>')})),jQuery(".entry table").each((function(){jQuery(this).wrap('<div class="entry_table"></div>')})),function(){var t=document.getElementById("lang-switcher");if(t){var e=["https://slot-rave.bet/","https://slot-rave.bet/ru/","https://slot-rave.bet/en/","https://slot-rave.bet/ar/","https://slot-rave.bet/de/","https://slot-rave.bet/fr/","https://slot-rave.bet/pt/","https://slot-rave.bet/hi/","https://slot-rave.bet/es/","https://slot-rave.bet/zh-cn/"],n=window.location.pathname,a=-1,r=0;function i(t){var e=new URL(t).pathname.replace(/\/$/,"")||"/",a=n.replace(/\/$/,"")||"/";return"/"===e?"/"===a||"/index.html"===a:a===e||0===a.indexOf(e+"/")}for(var o=0;o<e.length;o++)i(e[o])&&e[o].length>r&&(r=e[o].length,a=o);a<0&&(a=0),t.addEventListener("click",(function(){var t=(a+1)%e.length;window.location.href=e[t]}))}}()}));
+(function () {
+  "use strict";
+
+  function currentPath() {
+    var path = (location.pathname || "/")
+      .replace(/\/index\.html$/i, "/")
+      .replace(/\/$/, "");
+    return path || "/";
+  }
+
+  function initLang() {
+    var btn = document.getElementById("lang-switcher");
+    if (!btn) return;
+    var paths = ["/", "/ru/", "/en/", "/ar/", "/de/", "/fr/", "/pt/", "/hi/", "/es/", "/zh-cn/"];
+    var labels = ["🌐 EN", "🌐 RU", "🌐 EN", "🌐 AR", "🌐 DE", "🌐 FR", "🌐 PT", "🌐 HI", "🌐 ES", "🌐 ZH"];
+    var path = currentPath();
+    var idx = 0;
+    var best = -1;
+    for (var i = 0; i < paths.length; i++) {
+      var x = paths[i].replace(/\/$/, "") || "/";
+      var ok = x === "/" ? path === "/" : path === x || path.indexOf(x + "/") === 0;
+      if (ok && paths[i].length > best) {
+        best = paths[i].length;
+        idx = i;
+      }
+    }
+    btn.type = "button";
+    btn.textContent = labels[idx];
+    btn.addEventListener("click", function () {
+      idx = (idx + 1) % paths.length;
+      location.href = paths[idx];
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        resolve();
+      } catch (e) {
+        reject(e);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  function initCopy() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest(".top-exc-st-id-sub, .top_exc_start_clip");
+      if (!btn) return;
+      e.preventDefault();
+      var root = btn.closest(".top-exc-st-id") || document;
+      var input =
+        root.querySelector(".top-exc-st-id-input") ||
+        document.querySelector(btn.getAttribute("data-clipboard-target") || "");
+      var text = (input && (input.value || input.textContent)) || btn.getAttribute("data-clipboard-text") || "";
+      if (!text) return;
+      copyText(text.trim()).then(function () {
+        var note = root.querySelector(".top-exc-st-id-copied");
+        if (!note) return;
+        note.style.display = "block";
+        clearTimeout(note._hide);
+        note._hide = setTimeout(function () {
+          note.style.display = "none";
+        }, 1600);
+      });
+    });
+  }
+
+  function initHeroArt() {
+    var img = document.querySelector("img.hero-art[data-src]");
+    if (!img) return;
+    var full = img.getAttribute("data-src");
+    if (!full) return;
+    function swap() {
+      var next = new Image();
+      next.onload = function () {
+        img.src = full;
+        img.removeAttribute("data-src");
+      };
+      next.src = full;
+    }
+    if (document.readyState === "complete") swap();
+    else window.addEventListener("load", swap);
+  }
+
+  function wrapTables() {
+    var tables = document.querySelectorAll(".entry table, main table");
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.parentElement && t.parentElement.classList.contains("entry_table")) continue;
+      var wrap = document.createElement("div");
+      wrap.className = "entry_table";
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      initLang();
+      initCopy();
+      wrapTables();
+      initHeroArt();
+    });
+  } else {
+    initLang();
+    initCopy();
+    wrapTables();
+    initHeroArt();
+  }
+})();
+
